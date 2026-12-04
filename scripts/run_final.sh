@@ -31,6 +31,10 @@ case "$MODE" in
     exec > >(tee -a "$OUT/logs/seeds.log") 2>&1
     run python -m src.transformer --seed-study
     ;;
+  t1b)
+    exec > >(tee -a "$OUT/logs/t1b.log") 2>&1
+    run python -m src.transformer --no-dropout
+    ;;
   compare)
     exec > >(tee "$OUT/logs/compare.log") 2>&1
     run python -m src.final_compare
@@ -41,7 +45,7 @@ case "$MODE" in
     "$0" compare
     ;;
   *)
-    echo "usage: $0 {check|smoke|t0|t1|seeds|compare|all}"
+    echo "usage: $0 {check|smoke|t0|t1|seeds|t1b|compare|all}"
     exit 1
     ;;
 esac

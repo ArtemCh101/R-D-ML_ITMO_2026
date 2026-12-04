@@ -68,7 +68,7 @@ class TorchBackend:
     def train_fold(self, enc, y, tr, va, init_seed, epochs, check_divergence=True):
         ft = self.cfg["finetune"]
         set_determinism(init_seed)
-        encoder = load_encoder(self.cfg["backbone"])
+        encoder = load_encoder(self.cfg["backbone"], ft.get("dropout"))
         self.commit = model_commit(encoder)
         model = Regressor(encoder, float(y[tr].mean()), ft["head_init_std"]).to(self.device)
         optimizer = torch.optim.AdamW(param_groups(model, ft["weight_decay"]), lr=ft["lr"])

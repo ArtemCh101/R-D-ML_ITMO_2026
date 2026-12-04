@@ -113,16 +113,22 @@ def assemble(cfg, train, y, results, column):
     return oof, typos, fold_df
 
 
-def finetune_main(cfg):
-    name = cfg["models"]["finetuned"]
+def nodropout_cfg(cfg):
+    out = json.loads(json.dumps(cfg))
+    out["finetune"]["dropout"] = cfg["exploratory_nodropout"]["dropout"]
+    return out
+
+
+def finetune_main(cfg, name=None, title="RoBERTa-base fine-tune", hypothesis=None):
+    name = name or cfg["models"]["finetuned"]
     _, folds = load_data(cfg)
     jobs = [(s, k, tr, va, s) for s, k, tr, va in fold_iter(cfg, folds)]
     train, y, results, token_stats, backend = run_folds(cfg, name, jobs)
     oof, typos, fold_df = assemble(cfg, train, y, results, lambda s, i: s)
     seeds = cfg["cv"]["seeds"]
     summary = summarize({**cfg, "experiment": name}, oof, fold_df, seeds)
-    summary.update({"model": {"type": "finetune", **cfg["backbone"], **cfg["finetune"]}, "title": "RoBERTa-base fine-tune",
-                    "hypothesis": cfg["hypothesis"]})
+    summary.update({"model": {"type": "finetune", **cfg["backbone"], **cfg["finetune"]}, "title": title,
+                    "hypothesis": hypothesis or cfg["hypothesis"]})
     extra = {"tokens": token_stats, "environment": backend.info()}
     out = save_run(cfg, name, oof, typos, fold_df, summary, extra)
     print(f"{name}: fold RMSE {summary['per_fold']['rmse']['mean']:.4f} ± {summary['per_fold']['rmse']['std']:.4f}, "
@@ -199,9 +205,13 @@ def smoke_main(cfg, backend=None):
 if __name__ == "__main__":
     parser = base_parser()
     parser.add_argument("--seed-study", action="store_true")
+    parser.add_argument("--no-dropout", action="store_true")
     args = parser.parse_args()
     cfg = load_final(args.config)
-    if args.smoke:
+    if args.no_dropout:
+        finetune_main(nodropout_cfg(cfg), cfg["models"]["finetuned_nodropout"], "RoBERTa-base fine-tune without dropout (exploratory)",
+                      "exploratory, post hoc: dropout disabled after the eval-mode prediction offset was diagnosed")
+    elif args.smoke:
         smoke_main(cfg)
     elif args.seed_study:
         seed_study_main(cfg)

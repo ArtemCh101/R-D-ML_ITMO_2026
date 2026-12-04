@@ -16,6 +16,7 @@ models:
   frozen: t0_frozen_roberta
   finetuned: t1_roberta_finetune
   seed_study: t1_seed_study
+  finetuned_nodropout: t1b_roberta_nodropout
 
 backbone:
   name: FacebookAI/roberta-base
@@ -49,6 +50,8 @@ finetune:
   divergence: abort_and_report
   divergence_max_loss_ratio: 0.9
 
+exploratory_nodropout:
+  dropout: 0.0
 seed_study:
   split_seed: 42
   init_seeds: [1, 2]

@@ -70,6 +70,7 @@ bash scripts/run_final.sh smoke     # 1 эпоха на 64 текстах два
 bash scripts/run_final.sh t0        # T0: замороженные эмбеддинги roberta-base + RidgeCV
 bash scripts/run_final.sh t1        # T1: fine-tune на 15 фолдах (можно прерывать – готовые фолды кэшируются)
 bash scripts/run_final.sh seeds     # дополнительно: 2 сида инициализации на разбиении 42
+bash scripts/run_final.sh t1b       # разведочный T1b без dropout (после диагностики сдвига T1: scripts/diagnose_t1.py)
 bash scripts/run_final.sh compare   # вердикт гипотезы, сравнения, срезы, типы ошибок, опечатки
 ```
 
@@ -111,6 +112,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db
 │   ├── run_experiments.sh                  # ДЗ2
 │   ├── run_analysis.sh                     # ДЗ3
 │   ├── check_gpu.py                        # финал: проверка окружения и GPU
+│   ├── diagnose_t1.py                      # финал: диагностика сдвига предсказаний T1
 │   └── run_final.sh                        # финал: все этапы
 └── src/
     ├── data.py                             # данные, фиксированные фолды

@@ -35,8 +35,9 @@ def load_tokenizer(backbone):
     return AutoTokenizer.from_pretrained(backbone["name"], revision=backbone["revision"])
 
 
-def load_encoder(backbone):
-    return AutoModel.from_pretrained(backbone["name"], revision=backbone["revision"])
+def load_encoder(backbone, dropout=None):
+    kwargs = {} if dropout is None else {"hidden_dropout_prob": dropout, "attention_probs_dropout_prob": dropout}
+    return AutoModel.from_pretrained(backbone["name"], revision=backbone["revision"], **kwargs)
 
 
 def model_commit(model):

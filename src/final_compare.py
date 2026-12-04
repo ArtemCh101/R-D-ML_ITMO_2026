@@ -14,9 +14,12 @@ from src.tracking import file_sha256
 from src.utils import resolve, rmse
 
 COLORS = {"e0_baseline": "#8a8a8a", "e2_ridgecv_features": "#257de0", "t0_frozen_roberta": "#f47230",
-          "t1_roberta_finetune": "#00a888"}
+          "t1_roberta_finetune": "#00a888", "t1b_roberta_nodropout": "#a14fd1"}
 LABELS = {"e0_baseline": "E0 TF-IDF + Ridge (бейзлайн)", "e2_ridgecv_features": "E2 TF-IDF + признаки + RidgeCV",
-          "t0_frozen_roberta": "T0 замороженный RoBERTa + Ridge", "t1_roberta_finetune": "T1 RoBERTa fine-tune"}
+          "t0_frozen_roberta": "T0 замороженный RoBERTa + Ridge", "t1_roberta_finetune": "T1 RoBERTa fine-tune",
+          "t1b_roberta_nodropout": "T1b fine-tune без dropout (разведочный)"}
+SHORT = {"e0_baseline": "E0", "e2_ridgecv_features": "E2", "t0_frozen_roberta": "T0", "t1_roberta_finetune": "T1",
+         "t1b_roberta_nodropout": "T1b"}
 
 
 def load_run(d, seeds):
@@ -33,12 +36,13 @@ def load_models(cfg):
     seeds = cfg["cv"]["seeds"]
     m = cfg["models"]
     hw2, final = resolve(cfg["hw2_runs"]), resolve(cfg["paths"]["reports"])
-    sources = {m["reference"]: hw2, m["classical_best"]: hw2, m["frozen"]: final, m["finetuned"]: final}
+    sources = {m["reference"]: hw2, m["classical_best"]: hw2, m["frozen"]: final, m["finetuned"]: final,
+               m["finetuned_nodropout"]: final}
     oofs, metrics = {}, {}
     for name, root in sources.items():
         oof, met = load_run(root / name, seeds)
         if oof is None:
-            if name == m["frozen"]:
+            if name in (m["frozen"], m["finetuned_nodropout"]):
                 print(f"[warn] {name} not found – comparison continues without it")
                 continue
             hint = "scripts/run_experiments.sh" if root == hw2 else "scripts/run_final.sh"
@@ -68,7 +72,12 @@ def pair_table(cfg, oofs, folds, seeds):
              ("secondary", m["finetuned"], m["frozen"], "all", None),
              ("secondary", m["frozen"], m["reference"], "all", None),
              ("secondary", m["frozen"], m["classical_best"], "all", None),
-             ("secondary", m["classical_best"], m["reference"], "all", None)]
+             ("secondary", m["classical_best"], m["reference"], "all", None),
+             ("exploratory", m["finetuned_nodropout"], m["reference"], "all", None),
+             ("exploratory", m["finetuned_nodropout"], m["reference"], "has_url", url),
+             ("exploratory", m["finetuned_nodropout"], m["finetuned"], "all", None),
+             ("exploratory", m["finetuned_nodropout"], m["frozen"], "all", None),
+             ("exploratory", m["finetuned_nodropout"], m["classical_best"], "all", None)]
     rows = []
     for kind, a, b, subset, mask in specs:
         if a not in oofs or b not in oofs:
@@ -95,13 +104,13 @@ def aggregate_pairs(pairs):
     return pd.DataFrame(out)
 
 
-def hypothesis(cfg, summaries, pairs):
+def criteria(cfg, summaries, pairs, model, kind):
     m, h = cfg["models"], cfg["hypothesis"]
-    t1 = summaries[m["finetuned"]]
-    main = pairs[(pairs["kind"] == "primary") & (pairs["subset"] == "all")]
-    url = pairs[(pairs["kind"] == "primary") & (pairs["subset"] == h["slice"])]
+    t = summaries[model]
+    sel = pairs[(pairs["kind"] == kind) & (pairs["model"] == model) & (pairs["ref"] == m["reference"])]
+    main, url = sel[sel["subset"] == "all"], sel[sel["subset"] == h["slice"]]
     conds = {
-        "rmse_threshold": {"value": t1["fold_rmse_mean"], "threshold": h["max_rmse"], "ok": t1["fold_rmse_mean"] <= h["max_rmse"]},
+        "rmse_threshold": {"value": t["fold_rmse_mean"], "threshold": h["max_rmse"], "ok": t["fold_rmse_mean"] <= h["max_rmse"]},
         "significant_vs_baseline": {"verdict": main["verdict"].iloc[0], "ci_high_per_seed": main["ci_high"].tolist(),
                                     "ok": main["verdict"].iloc[0] == "значимо лучше"},
         "significant_on_slice": {"slice": h["slice"], "n": int(url["n"].iloc[0]), "verdict": url["verdict"].iloc[0],
@@ -109,11 +118,22 @@ def hypothesis(cfg, summaries, pairs):
     }
     ok = [c["ok"] for c in conds.values()]
     status = "подтверждена" if all(ok) else "не подтверждена (не выполнены: " + ", ".join(k for k, c in conds.items() if not c["ok"]) + ")"
-    return {"statement": f"{m['finetuned']} снижает RMSE относительно {m['reference']} до <= {h['max_rmse']} "
-                         f"(среднее по 15 фолдам), значимо на всех сидах разбиения и на срезе {h['slice']}",
-            "conditions": conds, "status": status,
-            "baseline_fold_rmse": summaries[m["reference"]]["fold_rmse_mean"], "t1_fold_rmse": t1["fold_rmse_mean"],
-            "t1_fold_rmse_std": t1["fold_rmse_std"]}
+    return {"model": model, "conditions": conds, "status": status, "fold_rmse": t["fold_rmse_mean"], "fold_rmse_std": t["fold_rmse_std"]}
+
+
+def hypothesis(cfg, summaries, pairs):
+    m, h = cfg["models"], cfg["hypothesis"]
+    out = {"statement": f"{m['finetuned']} снижает RMSE относительно {m['reference']} до <= {h['max_rmse']} "
+                        f"(среднее по 15 фолдам), значимо на всех сидах разбиения и на срезе {h['slice']}",
+           "baseline_fold_rmse": summaries[m["reference"]]["fold_rmse_mean"],
+           "confirmatory": criteria(cfg, summaries, pairs, m["finetuned"], "primary")}
+    out["status"] = out["confirmatory"]["status"]
+    if m["finetuned_nodropout"] in summaries:
+        out["exploratory_nodropout"] = {**criteria(cfg, summaries, pairs, m["finetuned_nodropout"], "exploratory"),
+                                        "note": "post hoc: проверка тех же критериев для варианта без dropout, выбранного после "
+                                                "диагностики сдвига предсказаний T1; не подтверждает и не опровергает "
+                                                "заранее заданную гипотезу"}
+    return out
 
 
 def swap_selected(ctx, oof):
@@ -130,10 +150,15 @@ def swap_selected(ctx, oof):
     return out
 
 
+def finetuned_present(cfg, oofs):
+    m = cfg["models"]
+    return [n for n in (m["finetuned"], m["finetuned_nodropout"]) if n in oofs]
+
+
 def error_type_tables(cfg, ctx, oofs, seeds):
     m = cfg["models"]
     tables, masks = [], None
-    for name in (m["classical_best"], m["frozen"], m["finetuned"]):
+    for name in [m["classical_best"], m["frozen"]] + finetuned_present(cfg, oofs):
         if name not in oofs:
             continue
         t, _, mk = error_types(swap_selected(ctx, oofs[name]))
@@ -148,17 +173,19 @@ def error_type_tables(cfg, ctx, oofs, seeds):
         if tname == "label_noise":
             continue
         g = masks[tname][0].values if hasattr(masks[tname][0], "values") else masks[tname][0]
-        seed_rows = bootstrap_pair(cfg, y, oofs[m["finetuned"]], oofs[m["classical_best"]], seeds, g)
-        res = {name: [oofs[name][f"pred_{s}"].values[g] - y[g] for s in seeds] for name in (m["finetuned"], m["classical_best"], m["reference"])}
-        rows.append({"type": tname, "title": tcfg["title"], "n_group": int(g.sum()),
-                     "rmse_e0": float(np.mean([rmse_of_res(r) for r in res[m["reference"]]])),
-                     "rmse_e2": float(np.mean([rmse_of_res(r) for r in res[m["classical_best"]]])),
-                     "rmse_t1": float(np.mean([rmse_of_res(r) for r in res[m["finetuned"]]])),
-                     "bias_e2": float(np.mean([r.mean() for r in res[m["classical_best"]]])),
-                     "bias_t1": float(np.mean([r.mean() for r in res[m["finetuned"]]])),
-                     "delta_t1_minus_e2": float(np.mean([r["delta"] for r in seed_rows])),
-                     "ci_per_seed": ", ".join(f"[{r['ci_low']:+.3f}, {r['ci_high']:+.3f}]" for r in seed_rows),
-                     "verdict": verdict(seed_rows, cfg["comparison"]["min_effect"])})
+        row = {"type": tname, "title": tcfg["title"], "n_group": int(g.sum())}
+        for name in [m["reference"], m["classical_best"]] + finetuned_present(cfg, oofs):
+            res = [oofs[name][f"pred_{s}"].values[g] - y[g] for s in seeds]
+            key = SHORT[name].lower()
+            row[f"rmse_{key}"] = float(np.mean([rmse_of_res(r) for r in res]))
+            row[f"bias_{key}"] = float(np.mean([r.mean() for r in res]))
+        for name in finetuned_present(cfg, oofs):
+            key = SHORT[name].lower()
+            seed_rows = bootstrap_pair(cfg, y, oofs[name], oofs[m["classical_best"]], seeds, g)
+            row[f"delta_{key}_minus_e2"] = float(np.mean([r["delta"] for r in seed_rows]))
+            row[f"ci_{key}_minus_e2_per_seed"] = ", ".join(f"[{r['ci_low']:+.3f}, {r['ci_high']:+.3f}]" for r in seed_rows)
+            row[f"verdict_{key}"] = verdict(seed_rows, cfg["comparison"]["min_effect"])
+        rows.append(row)
     return types, pd.DataFrame(rows)
 
 
@@ -184,13 +211,15 @@ def slice_table(cfg, ctx, oofs, seeds):
             for name, oof in oofs.items():
                 row[f"rmse_{name}"] = float(np.mean([rmse(y[mask], oof[f"pred_{s}"].values[mask]) for s in seeds]))
                 row[f"bias_{name}"] = float(np.mean([np.mean(oof[f"pred_{s}"].values[mask] - y[mask]) for s in seeds]))
-            for ref in (m["reference"], m["classical_best"]):
-                sr = bootstrap_pair(cfg, y, oofs[m["finetuned"]], oofs[ref], seeds, mask)
-                key = "e0" if ref == m["reference"] else "e2"
-                row[f"delta_t1_vs_{key}"] = float(np.mean([r["delta"] for r in sr]))
-                row[f"ci_low_t1_vs_{key}_seed{seeds[0]}"] = sr[0]["ci_low"]
-                row[f"ci_high_t1_vs_{key}_seed{seeds[0]}"] = sr[0]["ci_high"]
-                row[f"verdict_t1_vs_{key}"] = verdict(sr, cfg["comparison"]["min_effect"])
+            for model in finetuned_present(cfg, oofs):
+                mk = SHORT[model].lower()
+                for ref in (m["reference"], m["classical_best"]):
+                    sr = bootstrap_pair(cfg, y, oofs[model], oofs[ref], seeds, mask)
+                    key = SHORT[ref].lower()
+                    row[f"delta_{mk}_vs_{key}"] = float(np.mean([r["delta"] for r in sr]))
+                    row[f"ci_low_{mk}_vs_{key}_seed{seeds[0]}"] = sr[0]["ci_low"]
+                    row[f"ci_high_{mk}_vs_{key}_seed{seeds[0]}"] = sr[0]["ci_high"]
+                    row[f"verdict_{mk}_vs_{key}"] = verdict(sr, cfg["comparison"]["min_effect"])
             row["small_group"] = row["n"] < ctx["acfg"]["slices"]["min_domain_size"]
             if sname == "source_domain" and group == "без URL":
                 continue
@@ -216,7 +245,7 @@ def typo_tables(cfg, ctx, oofs, metrics, seeds):
         rows.append({"model": role_name[r["model"]], "typo_rate": r["typo_rate"], "rmse_mean": r["rmse_mean"],
                      "rmse_std": r["rmse_std"], "spearman_mean": r["spearman_mean"], "oof_rmse": r["oof_rmse"],
                      "bias": r["bias"], "std_ratio": r["std_ratio"], "realized_word_typo_share": r["realized_word_typo_share"]})
-    for name in (m["frozen"], m["finetuned"]):
+    for name in [m["frozen"]] + finetuned_present(cfg, oofs):
         if name not in oofs:
             continue
         typo_oof = pd.read_csv(resolve(cfg["paths"]["reports"]) / name / "oof_typos.csv")
@@ -242,7 +271,7 @@ def typo_tables(cfg, ctx, oofs, metrics, seeds):
     for rate in rates:
         if rate == 0:
             continue
-        for a, b in ((m["finetuned"], m["classical_best"]), (m["finetuned"], m["reference"])):
+        for a, b in [(f, r) for f in finetuned_present(cfg, oofs) for r in (m["classical_best"], m["reference"])]:
             seed_rows = []
             for s in seeds:
                 rng = np.random.default_rng([boot["seed"], s, int(rate * 1000)])
@@ -267,7 +296,7 @@ def typo_tables(cfg, ctx, oofs, metrics, seeds):
         merged = old.merge(t, on=["model", "typo_rate"], suffixes=("_hw3", ""))
         repro = float((merged["rmse_mean_hw3"] - merged["rmse_mean"]).abs().max()) if len(merged) else None
     clean_check = {}
-    for name in (m["frozen"], m["finetuned"]):
+    for name in [m["frozen"]] + finetuned_present(cfg, oofs):
         if (name, 0.0) in preds:
             clean_check[name] = float(max(np.max(np.abs(preds[(name, 0.0)][s] - oofs[name][f"pred_{s}"].values)) for s in seeds))
     return t, pd.DataFrame(tests), {"hw3_typos_table_max_abs_rmse_diff": repro, "typo_rate_0_equals_clean_oof_max_abs_diff": clean_check}
@@ -301,16 +330,20 @@ def seed_study(cfg, oofs, seeds):
 def error_examples(cfg, ctx, oofs, n=5):
     m = cfg["models"]
     s = ctx["acfg"]["analysis_seed"]
-    df = ctx["df"][["id", "excerpt", "target", "standard_error", "domain"]].copy()
-    df["pred_t1"] = oofs[m["finetuned"]][f"pred_{s}"].values
-    df["pred_e2"] = oofs[m["classical_best"]][f"pred_{s}"].values
-    df["res_t1"], df["res_e2"] = df["pred_t1"] - df["target"], df["pred_e2"] - df["target"]
-    df["gain"] = df["res_e2"].abs() - df["res_t1"].abs()
-    df["excerpt"] = df["excerpt"].map(lambda t: " ".join(str(t).split())[:300])
-    parts = [df.nlargest(n, "res_t1").assign(kind="T1: предсказал слишком легким"),
-             df.nsmallest(n, "res_t1").assign(kind="T1: предсказал слишком сложным"),
-             df.nlargest(n, "gain").assign(kind="T1 сильнее всего лучше E2"),
-             df.nsmallest(n, "gain").assign(kind="T1 сильнее всего хуже E2")]
+    parts = []
+    for model in finetuned_present(cfg, oofs):
+        tag = SHORT[model]
+        df = ctx["df"][["id", "excerpt", "target", "standard_error", "domain"]].copy()
+        df["pred_model"] = oofs[model][f"pred_{s}"].values
+        df["pred_e2"] = oofs[m["classical_best"]][f"pred_{s}"].values
+        df["res_model"], df["res_e2"] = df["pred_model"] - df["target"], df["pred_e2"] - df["target"]
+        df["gain"] = df["res_e2"].abs() - df["res_model"].abs()
+        df["excerpt"] = df["excerpt"].map(lambda t: " ".join(str(t).split())[:300])
+        parts += [df.nlargest(n, "res_model").assign(kind=f"{tag}: предсказал слишком легким"),
+                  df.nsmallest(n, "res_model").assign(kind=f"{tag}: предсказал слишком сложным"),
+                  df.nlargest(n, "gain").assign(kind=f"{tag} сильнее всего лучше E2"),
+                  df.nsmallest(n, "gain").assign(kind=f"{tag} сильнее всего хуже E2")]
+        parts[-4:] = [p.assign(model=model) for p in parts[-4:]]
     out = pd.concat(parts, ignore_index=True)
     out.insert(0, "seed", s)
     return out
@@ -318,7 +351,7 @@ def error_examples(cfg, ctx, oofs, n=5):
 
 def names_present(cfg, oofs):
     m = cfg["models"]
-    return [n for n in (m["reference"], m["classical_best"], m["frozen"], m["finetuned"]) if n in oofs]
+    return [n for n in (m["reference"], m["classical_best"], m["frozen"], m["finetuned"], m["finetuned_nodropout"]) if n in oofs]
 
 
 def plot_rmse(cfg, summaries, oofs, folds, seeds, path):
@@ -357,7 +390,8 @@ def plot_forest(cfg, pairs, path):
         ax.errorbar([], [], xerr=[], fmt=markers[j % 3], ms=5, color="#666666", label=f"сид разбиения {s}")
     ax.axvline(0, color="black", lw=1)
     ax.set_yticks(range(len(keys)))
-    ax.set_yticklabels([f"{'[осн.] ' if k == 'primary' else ''}{a.split('_')[0].upper()} − {b.split('_')[0].upper()}"
+    tags = {"primary": "[осн.] ", "exploratory": "[разв.] "}
+    ax.set_yticklabels([f"{tags.get(k, '')}{SHORT[a]} − {SHORT[b]}"
                         f"{'' if s == 'all' else f' ({s})'}" for k, a, b, s in keys], fontsize=9)
     ax.invert_yaxis()
     ax.set_xlabel("Δ RMSE = RMSE(модель) − RMSE(референс), 95% ДИ парного бутстрепа")
@@ -401,7 +435,7 @@ def plot_residuals(cfg, oofs, seeds, path):
     y = t1["target"].values
     ax.scatter(y, t1[f"pred_{s}"].values - y, s=3, alpha=0.15, color=COLORS[m["finetuned"]])
     q = pd.qcut(y, 10, labels=False)
-    for n in (m["reference"], m["classical_best"], m["finetuned"]):
+    for n in [m["reference"], m["classical_best"]] + finetuned_present(cfg, oofs):
         p = oofs[n][f"pred_{s}"].values
         ax.plot([y[q == k].mean() for k in range(10)], [np.mean(p[q == k] - y[q == k]) for k in range(10)], marker="o", lw=2,
                 color=COLORS[n], label=f"{LABELS[n]}: std(pred)/std(y) = {np.std(p) / np.std(y):.2f}")
@@ -416,18 +450,19 @@ def plot_residuals(cfg, oofs, seeds, path):
     plt.close()
 
 
-def plot_fold_pairs(cfg, oofs, folds, seeds, path):
+def plot_fold_pairs(cfg, oofs, folds, seeds, path, model):
     m = cfg["models"]
-    t1 = fold_rmse(oofs[m["finetuned"]], folds, seeds)
+    tag = SHORT[model]
+    t1 = fold_rmse(oofs[model], folds, seeds)
     fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)
     for ax, ref in zip(axes, (m["reference"], m["classical_best"])):
         r = fold_rmse(oofs[ref], folds, seeds)
         better = int((t1["rmse"].values < r["rmse"].values).sum())
         for a, b in zip(r["rmse"].values, t1["rmse"].values):
-            ax.plot([0, 1], [a, b], marker="o", ms=4, color=COLORS[m["finetuned"]] if b < a else "#ec4647", alpha=0.8)
+            ax.plot([0, 1], [a, b], marker="o", ms=4, color=COLORS[model] if b < a else "#ec4647", alpha=0.8)
         ax.set_xticks([0, 1])
-        ax.set_xticklabels([ref.split("_")[0].upper(), "T1"])
-        ax.set_title(f"T1 лучше {ref.split('_')[0].upper()} на {better}/{len(r)} фолдах")
+        ax.set_xticklabels([SHORT[ref], tag])
+        ax.set_title(f"{tag} лучше {SHORT[ref]} на {better}/{len(r)} фолдах")
         ax.grid(axis="y", alpha=0.3)
     axes[0].set_ylabel("RMSE на фолде")
     plt.tight_layout()
@@ -454,25 +489,23 @@ def plot_typos(cfg, t, path):
     plt.tight_layout(rect=(0, 0.08, 1, 1))
     plt.savefig(path, dpi=130)
     plt.close()
-    return
-    plt.tight_layout()
-    plt.savefig(path, dpi=130)
-    plt.close()
 
 
-def plot_slices(cfg, sl, seeds, path):
+def plot_slices(cfg, sl, seeds, path, model):
+    tag = SHORT[model]
+    mk = tag.lower()
     fig, ax = plt.subplots(figsize=(9, 0.38 * len(sl) + 1.6))
     y = np.arange(len(sl))[::-1]
     for key, color, off in (("e0", COLORS[cfg["models"]["reference"]], 0.15), ("e2", COLORS[cfg["models"]["classical_best"]], -0.15)):
-        d = sl[f"delta_t1_vs_{key}"].values
-        lo, hi = sl[f"ci_low_t1_vs_{key}_seed{seeds[0]}"].values, sl[f"ci_high_t1_vs_{key}_seed{seeds[0]}"].values
+        d = sl[f"delta_{mk}_vs_{key}"].values
+        lo, hi = sl[f"ci_low_{mk}_vs_{key}_seed{seeds[0]}"].values, sl[f"ci_high_{mk}_vs_{key}_seed{seeds[0]}"].values
         ax.errorbar(d, y + off, xerr=[np.maximum(d - lo, 0), np.maximum(hi - d, 0)], fmt="o", ms=5, capsize=2, color=color,
-                    label=f"T1 − {key.upper()} (ДИ для сида {seeds[0]})")
+                    label=f"{tag} − {key.upper()} (ДИ для сида {seeds[0]})")
     ax.axvline(0, color="black", lw=1)
     ax.set_yticks(y)
     ax.set_yticklabels([f"{s}: {g} (n={n})" for s, g, n in zip(sl["slice"], sl["group"], sl["n"])], fontsize=8)
-    ax.set_xlabel("Δ RMSE на срезе (левее нуля – T1 лучше)")
-    ax.set_title("Где fine-tune выигрывает: срезы данных")
+    ax.set_xlabel(f"Δ RMSE на срезе (левее нуля – {tag} лучше)")
+    ax.set_title(f"{LABELS[model]}: срезы данных")
     ax.legend(fontsize=8, loc="lower right")
     ax.grid(axis="x", alpha=0.3)
     plt.tight_layout()
@@ -480,39 +513,47 @@ def plot_slices(cfg, sl, seeds, path):
     plt.close()
 
 
-def plot_error_types(cfg, et, path):
-    fig, ax = plt.subplots(figsize=(9, 0.8 * len(et) + 1.5))
-    y = np.arange(len(et))[::-1]
-    for col, n, off in (("rmse_e0", cfg["models"]["reference"], 0.25), ("rmse_e2", cfg["models"]["classical_best"], 0.0),
-                        ("rmse_t1", cfg["models"]["finetuned"], -0.25)):
-        ax.barh(y + off, et[col], height=0.23, color=COLORS[n], label=LABELS[n])
+def plot_error_types(cfg, et, oofs, path):
+    m = cfg["models"]
+    models = [m["reference"], m["classical_best"]] + finetuned_present(cfg, oofs)
+    h = 0.8 / len(models)
+    fig, ax = plt.subplots(figsize=(9, 0.25 * len(models) * len(et) + 1.8))
+    y = np.arange(len(et))[::-1].astype(float)
+    for j, n in enumerate(models):
+        col = f"rmse_{SHORT[n].lower()}"
+        off = 0.4 - h / 2 - j * h
+        ax.barh(y + off, et[col], height=h * 0.92, color=COLORS[n], label=LABELS[n])
         for yi, v in zip(y + off, et[col]):
             ax.text(v + 0.005, yi, f"{v:.3f}", va="center", fontsize=7, color="#333333")
+    labels = []
+    for _, r in et.iterrows():
+        verdicts = "; ".join(f"{SHORT[n]} vs E2: {r[f'verdict_{SHORT[n].lower()}']}" for n in finetuned_present(cfg, oofs))
+        labels.append(f"{r['title']} (n={r['n_group']})\n{verdicts}")
     ax.set_yticks(y)
-    ax.set_yticklabels([f"{t} (n={n})\nT1 vs E2: {v}" for t, n, v in zip(et["title"], et["n_group"], et["verdict"])], fontsize=8)
+    ax.set_yticklabels(labels, fontsize=8)
     ax.set_xlabel("RMSE на группе ошибок из ДЗ 3 (среднее по 3 сидам)")
     ax.set_title("Типы ошибок из ДЗ 3: что исправляет fine-tune")
-    ax.set_xlim(0, et[["rmse_e0", "rmse_e2", "rmse_t1"]].values.max() * 1.15)
-    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
+    ax.set_xlim(0, et[[f"rmse_{SHORT[n].lower()}" for n in models]].values.max() * 1.15)
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
     plt.tight_layout()
     plt.savefig(path, dpi=130)
     plt.close()
 
 
-def plot_train_loss(cfg, metrics, path):
-    folds = pd.DataFrame(metrics[cfg["models"]["finetuned"]]["folds"])
+def plot_train_loss(cfg, metrics, path, model):
+    folds = pd.DataFrame(metrics[model]["folds"])
     cols = sorted([c for c in folds if c.startswith("train_loss_epoch_")], key=lambda c: int(c.rsplit("_", 1)[1]))
     fig, ax = plt.subplots(figsize=(6.5, 4))
     x = range(1, len(cols) + 1)
     for _, r in folds.iterrows():
-        ax.plot(x, r[cols].values, color=COLORS[cfg["models"]["finetuned"]], alpha=0.35, lw=1)
+        ax.plot(x, r[cols].values, color=COLORS[model], alpha=0.35, lw=1)
     ax.plot(x, folds[cols].mean().values, color="#191919", lw=2, marker="o", label="среднее по 15 фолдам")
     ax.scatter([len(cols)], [float((folds["rmse"] ** 2).mean())], marker="D", s=50, color="#ec4647", zorder=3,
                label="val MSE после обучения (eval-режим)")
     ax.set_xticks(list(x))
     ax.set_xlabel("эпоха")
     ax.set_ylabel("MSE")
-    ax.set_title("T1: train loss по эпохам")
+    ax.set_title(f"{SHORT[model]}: train loss по эпохам")
     ax.legend(fontsize=8)
     ax.grid(alpha=0.3)
     plt.tight_layout()
@@ -578,11 +619,11 @@ def main(cfg):
     pairs.to_csv(tdir / "paired_bootstrap.csv", index=False)
     comp.to_csv(tdir / "comparisons.csv", index=False)
     types.to_csv(tdir / "error_types_by_model.csv", index=False)
-    types_vs.to_csv(tdir / "error_types_t1_vs_e2.csv", index=False)
+    types_vs.to_csv(tdir / "error_types_finetune_vs_e2.csv", index=False)
     sl.to_csv(tdir / "slices.csv", index=False)
     typos.to_csv(tdir / "typos.csv", index=False)
     typo_tests.to_csv(tdir / "typos_degradation_tests.csv", index=False)
-    examples.to_csv(tdir / "error_examples_t1.csv", index=False)
+    examples.to_csv(tdir / "error_examples_finetune.csv", index=False)
     if st is not None:
         st.to_csv(tdir / "seed_study.csv", index=False)
     (tdir / "hypothesis.json").write_text(json.dumps(hyp, indent=2, ensure_ascii=False))
@@ -600,17 +641,21 @@ def main(cfg):
         "bootstrap": cfg["comparison"]["bootstrap"], "decision_rule": cfg["comparison"]["decision_rule"],
         "min_effect": cfg["comparison"]["min_effect"],
     }
+    diag = resolve(cfg["output"]) / "diagnostics" / "t1_fold_diagnostics.json"
+    checks["t1_eval_offset_diagnostics"] = json.loads(diag.read_text()) if diag.exists() else None
+    checks["mean_bias"] = {n: float(np.mean([np.mean(oofs[n][f"pred_{sd}"] - oofs[n]["target"]) for sd in seeds])) for n in oofs}
     (tdir / "checks.json").write_text(json.dumps(checks, indent=2, ensure_ascii=False))
 
     plot_rmse(cfg, summaries, oofs, folds, seeds, fdir / "01_rmse_by_model.png")
     plot_forest(cfg, pairs, fdir / "02_paired_deltas.png")
     plot_quintiles(cfg, oofs, seeds, fdir / "03_quintiles.png")
     plot_residuals(cfg, oofs, seeds, fdir / "04_residuals.png")
-    plot_fold_pairs(cfg, oofs, folds, seeds, fdir / "05_fold_pairs.png")
+    for model, suffix in zip(finetuned_present(cfg, oofs), ("", "b")):
+        plot_fold_pairs(cfg, oofs, folds, seeds, fdir / f"05{suffix}_fold_pairs_{SHORT[model].lower()}.png", model)
+        plot_slices(cfg, sl, seeds, fdir / f"07{suffix}_slices_{SHORT[model].lower()}.png", model)
+        plot_train_loss(cfg, metrics, fdir / f"09{suffix}_train_loss_{SHORT[model].lower()}.png", model)
     plot_typos(cfg, typos, fdir / "06_typos.png")
-    plot_slices(cfg, sl, seeds, fdir / "07_slices.png")
-    plot_error_types(cfg, types_vs, fdir / "08_error_types.png")
-    plot_train_loss(cfg, metrics, fdir / "09_train_loss.png")
+    plot_error_types(cfg, types_vs, oofs, fdir / "08_error_types.png")
     if st is not None:
         plot_seed_study(cfg, st, summaries, fdir / "10_seed_study.png")
 
@@ -619,13 +664,18 @@ def main(cfg):
     print(models[["model", "fold_rmse_mean", "fold_rmse_std", "rmse", "oof_rmse_seed_std", "spearman", "std_ratio", "rmse_url"]].round(4).to_string(index=False))
     print("--- comparisons")
     print(comp[["kind", "model", "ref", "subset", "delta_mean", "ci_per_seed", "folds_better", "verdict"]].to_string(index=False))
-    print(f"--- hypothesis: {hyp['status']}")
-    for k, c in hyp["conditions"].items():
-        print(f"  {k}: {'OK' if c['ok'] else 'FAIL'} {json.dumps({x: y for x, y in c.items() if x != 'ok'}, ensure_ascii=False)}")
-    print("--- error types (T1 vs E2 on the same texts)")
-    print(types_vs[["type", "n_group", "rmse_e0", "rmse_e2", "rmse_t1", "bias_e2", "bias_t1", "delta_t1_minus_e2", "verdict"]].round(4).to_string(index=False))
+    print(f"--- hypothesis (confirmatory, {m['finetuned']}): {hyp['status']}")
+    blocks = [("confirmatory", hyp["confirmatory"])] + ([("exploratory_nodropout", hyp["exploratory_nodropout"])] if "exploratory_nodropout" in hyp else [])
+    for title, block in blocks:
+        if title != "confirmatory":
+            print(f"--- same criteria, exploratory {block['model']}: {block['status']}")
+        for k, c in block["conditions"].items():
+            print(f"  {k}: {'OK' if c['ok'] else 'FAIL'} {json.dumps({x: y for x, y in c.items() if x != 'ok'}, ensure_ascii=False)}")
+    print(f"--- mean bias (pred - target): {json.dumps({SHORT[n]: round(v, 4) for n, v in checks['mean_bias'].items()})}")
+    print("--- error types (fine-tune vs E2 on the same texts)")
+    print(types_vs[[c for c in types_vs if not c.startswith("ci_") and c != "title"]].round(4).to_string(index=False))
     print("--- slices")
-    print(sl[["slice", "group", "n", "delta_t1_vs_e0", "verdict_t1_vs_e0", "delta_t1_vs_e2", "verdict_t1_vs_e2"]].round(4).to_string(index=False))
+    print(sl[["slice", "group", "n"] + [c for c in sl if c.startswith(("delta_", "verdict_"))]].round(4).to_string(index=False))
     print("--- typos")
     print(typos[["model", "typo_rate", "rmse_mean", "rmse_std", "delta_vs_clean", "relative_delta", "spearman_mean"]].round(4).to_string(index=False))
     print(typo_tests.to_string(index=False))
