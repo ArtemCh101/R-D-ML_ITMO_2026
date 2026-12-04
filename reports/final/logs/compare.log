@@ -1,72 +1,93 @@
 >>> python -m src.final_compare
 --- models
-              model  fold_rmse_mean  fold_rmse_std   rmse  oof_rmse_seed_std  spearman  std_ratio  rmse_url
-        e0_baseline          0.7248         0.0148 0.7249             0.0018    0.7284     0.5901    0.7465
-e2_ridgecv_features          0.6754         0.0145 0.6755             0.0022    0.7636     0.7544    0.7068
-  t0_frozen_roberta          0.5353         0.0088 0.5354             0.0022    0.8635     0.8506    0.5654
-t1_roberta_finetune          0.6607         0.0357 0.6609             0.0375    0.8882     0.9435    0.6461
+                model  fold_rmse_mean  fold_rmse_std   rmse  oof_rmse_seed_std  spearman  std_ratio  rmse_url
+          e0_baseline          0.7248         0.0148 0.7249             0.0018    0.7284     0.5901    0.7465
+  e2_ridgecv_features          0.6754         0.0145 0.6755             0.0022    0.7636     0.7544    0.7068
+    t0_frozen_roberta          0.5353         0.0088 0.5354             0.0022    0.8635     0.8506    0.5654
+  t1_roberta_finetune          0.6607         0.0357 0.6609             0.0375    0.8882     0.9435    0.6461
+t1b_roberta_nodropout          0.4843         0.0126 0.4844             0.0038    0.8899     0.8998    0.5043
 --- comparisons
-     kind               model                 ref  subset  delta_mean                                                ci_per_seed folds_better       verdict
-  primary t1_roberta_finetune         e0_baseline     all   -0.064019 [-0.0480, -0.0040], [-0.1191, -0.0778], [-0.0882, -0.0466]        14/15 значимо лучше
-  primary t1_roberta_finetune         e0_baseline has_url   -0.100401 [-0.1123, -0.0256], [-0.1726, -0.0867], [-0.1468, -0.0581]          NaN значимо лучше
-secondary t1_roberta_finetune e2_ridgecv_features     all   -0.014638 [+0.0017, +0.0433], [-0.0688, -0.0290], [-0.0375, +0.0029]        10/15     незначимо
-secondary t1_roberta_finetune   t0_frozen_roberta     all    0.125479 [+0.1449, +0.1768], [+0.0761, +0.1052], [+0.1091, +0.1403]         0/15  значимо хуже
-secondary   t0_frozen_roberta         e0_baseline     all   -0.189498 [-0.2030, -0.1717], [-0.2047, -0.1735], [-0.2072, -0.1761]        15/15 значимо лучше
-secondary   t0_frozen_roberta e2_ridgecv_features     all   -0.140116 [-0.1538, -0.1240], [-0.1544, -0.1246], [-0.1567, -0.1269]        15/15 значимо лучше
-secondary e2_ridgecv_features         e0_baseline     all   -0.049381 [-0.0591, -0.0374], [-0.0606, -0.0388], [-0.0606, -0.0394]        15/15 значимо лучше
---- hypothesis: не подтверждена (не выполнены: rmse_threshold)
+       kind                 model                 ref  subset  delta_mean                                                ci_per_seed folds_better       verdict
+    primary   t1_roberta_finetune         e0_baseline     all   -0.064019 [-0.0480, -0.0040], [-0.1191, -0.0778], [-0.0882, -0.0466]        14/15 значимо лучше
+    primary   t1_roberta_finetune         e0_baseline has_url   -0.100401 [-0.1123, -0.0256], [-0.1726, -0.0867], [-0.1468, -0.0581]          NaN значимо лучше
+  secondary   t1_roberta_finetune e2_ridgecv_features     all   -0.014638 [+0.0017, +0.0433], [-0.0688, -0.0290], [-0.0375, +0.0029]        10/15     незначимо
+  secondary   t1_roberta_finetune   t0_frozen_roberta     all    0.125479 [+0.1449, +0.1768], [+0.0761, +0.1052], [+0.1091, +0.1403]         0/15  значимо хуже
+  secondary     t0_frozen_roberta         e0_baseline     all   -0.189498 [-0.2030, -0.1717], [-0.2047, -0.1735], [-0.2072, -0.1761]        15/15 значимо лучше
+  secondary     t0_frozen_roberta e2_ridgecv_features     all   -0.140116 [-0.1538, -0.1240], [-0.1544, -0.1246], [-0.1567, -0.1269]        15/15 значимо лучше
+  secondary   e2_ridgecv_features         e0_baseline     all   -0.049381 [-0.0591, -0.0374], [-0.0606, -0.0388], [-0.0606, -0.0394]        15/15 значимо лучше
+exploratory t1b_roberta_nodropout         e0_baseline     all   -0.240486 [-0.2542, -0.2189], [-0.2591, -0.2240], [-0.2607, -0.2261]        15/15 значимо лучше
+exploratory t1b_roberta_nodropout         e0_baseline has_url   -0.242213 [-0.2676, -0.2022], [-0.2808, -0.2146], [-0.2764, -0.2097]          NaN значимо лучше
+exploratory t1b_roberta_nodropout t1_roberta_finetune     all   -0.176467 [-0.2238, -0.1966], [-0.1549, -0.1308], [-0.1895, -0.1631]        15/15 значимо лучше
+exploratory t1b_roberta_nodropout   t0_frozen_roberta     all   -0.050988 [-0.0583, -0.0400], [-0.0612, -0.0426], [-0.0611, -0.0422]        15/15 значимо лучше
+exploratory t1b_roberta_nodropout e2_ridgecv_features     all   -0.191105 [-0.2050, -0.1719], [-0.2082, -0.1751], [-0.2101, -0.1770]        15/15 значимо лучше
+--- hypothesis (confirmatory, t1_roberta_finetune): не подтверждена (не выполнены: rmse_threshold)
   rmse_threshold: FAIL {"value": 0.6607021778881635, "threshold": 0.625}
   significant_vs_baseline: OK {"verdict": "значимо лучше", "ci_high_per_seed": [-0.003964927599139435, -0.07776454766534599, -0.04659259478002832]}
   significant_on_slice: OK {"slice": "has_url", "n": 830, "verdict": "значимо лучше", "ci_high_per_seed": [-0.02555663564146318, -0.0867287985226156, -0.058140011599581785]}
---- error types (T1 vs E2 on the same texts)
-            type  n_group  rmse_e0  rmse_e2  rmse_t1  bias_e2  bias_t1  delta_t1_minus_e2       verdict
-        extremes     1134   0.9658   0.8399   0.6464   0.0079   0.3718            -0.1935 значимо лучше
-      rare_terms      472   0.8477   0.7315   0.7360   0.4214   0.5342             0.0046     незначимо
-  long_sentences      472   0.7227   0.7275   0.5471  -0.4787   0.2836            -0.1803 значимо лучше
-feature_outliers       17   0.9053   0.8779   0.6788  -0.2729   0.3168            -0.1992     незначимо
+--- same criteria, exploratory t1b_roberta_nodropout: подтверждена
+  rmse_threshold: OK {"value": 0.48427856271089204, "threshold": 0.625}
+  significant_vs_baseline: OK {"verdict": "значимо лучше", "ci_high_per_seed": [-0.21885434504730297, -0.2240081836618261, -0.22611540448590428]}
+  significant_on_slice: OK {"slice": "has_url", "n": 830, "verdict": "значимо лучше", "ci_high_per_seed": [-0.20218413543840486, -0.21456772301645102, -0.20974814721885052]}
+--- mean bias (pred - target): {"E0": 0.0063, "E2": -0.0063, "T0": 0.0009, "T1": 0.4391, "T1b": 0.0086}
+--- error types (fine-tune vs E2 on the same texts)
+            type  n_group  rmse_e0  bias_e0  rmse_e2  bias_e2  rmse_t1  bias_t1  rmse_t1b  bias_t1b  delta_t1_minus_e2    verdict_t1  delta_t1b_minus_e2   verdict_t1b
+        extremes     1134   0.9658   0.0239   0.8399   0.0079   0.6464   0.3718    0.5392   -0.0136            -0.1935 значимо лучше             -0.3007 значимо лучше
+      rare_terms      472   0.8477   0.6308   0.7315   0.4214   0.7360   0.5342    0.5071    0.1626             0.0046     незначимо             -0.2244 значимо лучше
+  long_sentences      472   0.7227  -0.4952   0.7275  -0.4787   0.5471   0.2836    0.4988   -0.1923            -0.1803 значимо лучше             -0.2287 значимо лучше
+feature_outliers       17   0.9053   0.3939   0.8779  -0.2729   0.6788   0.3168    0.5967   -0.0491            -0.1992     незначимо             -0.2812 значимо лучше
 --- slices
-          slice                group    n  delta_t1_vs_e0 verdict_t1_vs_e0  delta_t1_vs_e2 verdict_t1_vs_e2
-target_quintile    Q1 [-3.68, -1.88]  567         -0.1883    значимо лучше         -0.0519        незначимо
-target_quintile    Q2 [-1.88, -1.20]  567          0.1913     значимо хуже          0.1618     значимо хуже
-target_quintile    Q3 [-1.20, -0.64]  566          0.2467     значимо хуже          0.1889     значимо хуже
-target_quintile    Q4 [-0.64, -0.04]  567          0.0668        незначимо          0.0450        незначимо
-target_quintile     Q5 [-0.04, 1.71]  567         -0.5021    значимо лучше         -0.3871    значимо лучше
- length_tercile        L1 [669, 915]  950         -0.0824        незначимо         -0.0303        незначимо
- length_tercile       L2 [915, 1027]  941         -0.0252        незначимо          0.0055        незначимо
- length_tercile      L3 [1027, 1341]  943         -0.0830    значимо лучше         -0.0187        незначимо
-        has_url              без URL 2004         -0.0489        незначимо          0.0048        незначимо
-        has_url                с URL  830         -0.1004    значимо лучше         -0.0607        незначимо
-  source_domain africanstorybook.org  164         -0.0965        незначимо         -0.0591        незначимо
-  source_domain        commonlit.org   41         -0.0208        незначимо         -0.0318        незначимо
-  source_domain     en.wikipedia.org  176         -0.0730        незначимо         -0.0393        незначимо
-  source_domain kids.frontiersin.org  191         -0.0500        незначимо         -0.0402        незначимо
-  source_domain simple.wikipedia.org  196         -0.1552    значимо лучше         -0.1001        незначимо
-  source_domain         другие с URL   62         -0.2244    значимо лучше         -0.0859        незначимо
+          slice                group    n  delta_t1_vs_e0 verdict_t1_vs_e0  delta_t1_vs_e2 verdict_t1_vs_e2  delta_t1b_vs_e0 verdict_t1b_vs_e0  delta_t1b_vs_e2 verdict_t1b_vs_e2
+target_quintile    Q1 [-3.68, -1.88]  567         -0.1883    значимо лучше         -0.0519        незначимо          -0.4437     значимо лучше          -0.3072     значимо лучше
+target_quintile    Q2 [-1.88, -1.20]  567          0.1913     значимо хуже          0.1618     значимо хуже          -0.0666     значимо лучше          -0.0961     значимо лучше
+target_quintile    Q3 [-1.20, -0.64]  566          0.2467     значимо хуже          0.1889     значимо хуже           0.0040         незначимо          -0.0537     значимо лучше
+target_quintile    Q4 [-0.64, -0.04]  567          0.0668        незначимо          0.0450        незначимо          -0.1083     значимо лучше          -0.1302     значимо лучше
+target_quintile     Q5 [-0.04, 1.71]  567         -0.5021    значимо лучше         -0.3871    значимо лучше          -0.4090     значимо лучше          -0.2940     значимо лучше
+ length_tercile        L1 [669, 915]  950         -0.0824        незначимо         -0.0303        незначимо          -0.2586     значимо лучше          -0.2066     значимо лучше
+ length_tercile       L2 [915, 1027]  941         -0.0252        незначимо          0.0055        незначимо          -0.2061     значимо лучше          -0.1754     значимо лучше
+ length_tercile      L3 [1027, 1341]  943         -0.0830    значимо лучше         -0.0187        незначимо          -0.2552     значимо лучше          -0.1909     значимо лучше
+        has_url              без URL 2004         -0.0489        незначимо          0.0048        незначимо          -0.2398     значимо лучше          -0.1862     значимо лучше
+        has_url                с URL  830         -0.1004    значимо лучше         -0.0607        незначимо          -0.2422     значимо лучше          -0.2025     значимо лучше
+  source_domain africanstorybook.org  164         -0.0965        незначимо         -0.0591        незначимо          -0.2684     значимо лучше          -0.2310     значимо лучше
+  source_domain        commonlit.org   41         -0.0208        незначимо         -0.0318        незначимо          -0.2318     значимо лучше          -0.2428     значимо лучше
+  source_domain     en.wikipedia.org  176         -0.0730        незначимо         -0.0393        незначимо          -0.1566     значимо лучше          -0.1229     значимо лучше
+  source_domain kids.frontiersin.org  191         -0.0500        незначимо         -0.0402        незначимо          -0.2185     значимо лучше          -0.2088     значимо лучше
+  source_domain simple.wikipedia.org  196         -0.1552    значимо лучше         -0.1001        незначимо          -0.3093     значимо лучше          -0.2543     значимо лучше
+  source_domain         другие с URL   62         -0.2244    значимо лучше         -0.0859        незначимо          -0.2738     значимо лучше          -0.1353     значимо лучше
 --- typos
-              model  typo_rate  rmse_mean  rmse_std  delta_vs_clean  relative_delta  spearman_mean
-        e0_baseline       0.00     0.7248    0.0148          0.0000          0.0000         0.7281
-        e0_baseline       0.05     0.7277    0.0143          0.0029          0.0040         0.7265
-        e0_baseline       0.10     0.7296    0.0149          0.0049          0.0067         0.7261
-        e0_baseline       0.20     0.7407    0.0152          0.0159          0.0220         0.7192
-e2_ridgecv_features       0.00     0.6754    0.0145          0.0000          0.0000         0.7630
-e2_ridgecv_features       0.05     0.6849    0.0148          0.0095          0.0141         0.7619
-e2_ridgecv_features       0.10     0.7120    0.0162          0.0366          0.0542         0.7590
-e2_ridgecv_features       0.20     0.8114    0.0164          0.1360          0.2014         0.7445
-  t0_frozen_roberta       0.00     0.5353    0.0088          0.0000          0.0000         0.8634
-  t0_frozen_roberta       0.05     0.7070    0.0143          0.1716          0.3206         0.8396
-  t0_frozen_roberta       0.10     1.0104    0.0239          0.4750          0.8873         0.8239
-  t0_frozen_roberta       0.20     1.5829    0.0503          1.0475          1.9568         0.7983
-t1_roberta_finetune       0.00     0.6607    0.0357          0.0000          0.0000         0.8883
-t1_roberta_finetune       0.05     0.6069    0.0312         -0.0538         -0.0814         0.8410
-t1_roberta_finetune       0.10     0.9166    0.0574          0.2559          0.3874         0.8247
-t1_roberta_finetune       0.20     1.4241    0.0888          0.7634          1.1555         0.8031
- typo_rate               model                 ref  degradation_diff_mean                                                ci_per_seed                verdict
-      0.05 t1_roberta_finetune e2_ridgecv_features              -0.062832 [-0.1328, -0.0944], [-0.0413, -0.0036], [-0.0718, -0.0322]     значимо устойчивее
-      0.05 t1_roberta_finetune         e0_baseline              -0.056165 [-0.1279, -0.0861], [-0.0372, +0.0048], [-0.0667, -0.0235]              незначимо
-      0.10 t1_roberta_finetune e2_ridgecv_features               0.220548 [+0.1295, +0.1791], [+0.2446, +0.2910], [+0.2148, +0.2649] значимо менее устойчив
-      0.10 t1_roberta_finetune         e0_baseline               0.252329 [+0.1565, +0.2147], [+0.2720, +0.3260], [+0.2440, +0.3020] значимо менее устойчив
-      0.20 t1_roberta_finetune e2_ridgecv_features               0.629116 [+0.5069, +0.5559], [+0.6616, +0.7094], [+0.6463, +0.6954] значимо менее устойчив
-      0.20 t1_roberta_finetune         e0_baseline               0.749180 [+0.6189, +0.6816], [+0.7759, +0.8354], [+0.7595, +0.8232] значимо менее устойчив
+                model  typo_rate  rmse_mean  rmse_std  delta_vs_clean  relative_delta  spearman_mean
+          e0_baseline       0.00     0.7248    0.0148          0.0000          0.0000         0.7281
+          e0_baseline       0.05     0.7277    0.0143          0.0029          0.0040         0.7265
+          e0_baseline       0.10     0.7296    0.0149          0.0049          0.0067         0.7261
+          e0_baseline       0.20     0.7407    0.0152          0.0159          0.0220         0.7192
+  e2_ridgecv_features       0.00     0.6754    0.0145          0.0000          0.0000         0.7630
+  e2_ridgecv_features       0.05     0.6849    0.0148          0.0095          0.0141         0.7619
+  e2_ridgecv_features       0.10     0.7120    0.0162          0.0366          0.0542         0.7590
+  e2_ridgecv_features       0.20     0.8114    0.0164          0.1360          0.2014         0.7445
+    t0_frozen_roberta       0.00     0.5353    0.0088          0.0000          0.0000         0.8634
+    t0_frozen_roberta       0.05     0.7070    0.0143          0.1716          0.3206         0.8396
+    t0_frozen_roberta       0.10     1.0104    0.0239          0.4750          0.8873         0.8239
+    t0_frozen_roberta       0.20     1.5829    0.0503          1.0475          1.9568         0.7983
+  t1_roberta_finetune       0.00     0.6607    0.0357          0.0000          0.0000         0.8883
+  t1_roberta_finetune       0.05     0.6069    0.0312         -0.0538         -0.0814         0.8410
+  t1_roberta_finetune       0.10     0.9166    0.0574          0.2559          0.3874         0.8247
+  t1_roberta_finetune       0.20     1.4241    0.0888          0.7634          1.1555         0.8031
+t1b_roberta_nodropout       0.00     0.4843    0.0126          0.0000          0.0000         0.8902
+t1b_roberta_nodropout       0.05     0.8525    0.0506          0.3683          0.7604         0.8417
+t1b_roberta_nodropout       0.10     1.2113    0.0662          0.7270          1.5013         0.8305
+t1b_roberta_nodropout       0.20     1.6565    0.0667          1.1723          2.4206         0.8104
+ typo_rate                 model                 ref  degradation_diff_mean                                                ci_per_seed                verdict
+      0.05   t1_roberta_finetune e2_ridgecv_features              -0.062832 [-0.1328, -0.0944], [-0.0413, -0.0036], [-0.0718, -0.0322]     значимо устойчивее
+      0.05   t1_roberta_finetune         e0_baseline              -0.056165 [-0.1279, -0.0861], [-0.0372, +0.0048], [-0.0667, -0.0235]              незначимо
+      0.05 t1b_roberta_nodropout e2_ridgecv_features               0.359733 [+0.3523, +0.3860], [+0.3187, +0.3502], [+0.3590, +0.3918] значимо менее устойчив
+      0.05 t1b_roberta_nodropout         e0_baseline               0.366400 [+0.3572, +0.3945], [+0.3237, +0.3586], [+0.3637, +0.4002] значимо менее устойчив
+      0.10   t1_roberta_finetune e2_ridgecv_features               0.220548 [+0.1295, +0.1791], [+0.2446, +0.2910], [+0.2148, +0.2649] значимо менее устойчив
+      0.10   t1_roberta_finetune         e0_baseline               0.252329 [+0.1565, +0.2147], [+0.2720, +0.3260], [+0.2440, +0.3020] значимо менее устойчив
+      0.10 t1b_roberta_nodropout e2_ridgecv_features               0.691810 [+0.6880, +0.7247], [+0.6532, +0.6876], [+0.6806, +0.7166] значимо менее устойчив
+      0.10 t1b_roberta_nodropout         e0_baseline               0.723591 [+0.7157, +0.7603], [+0.6809, +0.7223], [+0.7102, +0.7532] значимо менее устойчив
+      0.20   t1_roberta_finetune e2_ridgecv_features               0.629116 [+0.5069, +0.5559], [+0.6616, +0.7094], [+0.6463, +0.6954] значимо менее устойчив
+      0.20   t1_roberta_finetune         e0_baseline               0.749180 [+0.6189, +0.6816], [+0.7759, +0.8354], [+0.7595, +0.8232] значимо менее устойчив
+      0.20 t1b_roberta_nodropout e2_ridgecv_features               1.037363 [+1.0135, +1.0513], [+1.0268, +1.0627], [+1.0168, +1.0528] значимо менее устойчив
+      0.20 t1b_roberta_nodropout         e0_baseline               1.157427 [+1.1260, +1.1766], [+1.1422, +1.1886], [+1.1313, +1.1795] значимо менее устойчив
 --- seed study
  split_seed  init_seed  oof_rmse  delta_vs_e0  ci_low_vs_e0  ci_high_vs_e0  delta_vs_e2
          42         42    0.6992      -0.0258       -0.0480        -0.0040       0.0224
@@ -78,5 +99,5 @@ t1_roberta_finetune       0.20     1.4241    0.0888          0.7634          1.1
   "all_inits_significant_vs_e0": true,
   "main_run_init_equals_seed_study_max_abs_diff": 0.0
 }
-checks: {"hw3_typos_table_max_abs_rmse_diff": 0.0, "typo_rate_0_equals_clean_oof_max_abs_diff": {"t0_frozen_roberta": 0.0, "t1_roberta_finetune": 0.0}}
+checks: {"hw3_typos_table_max_abs_rmse_diff": 0.0, "typo_rate_0_equals_clean_oof_max_abs_diff": {"t0_frozen_roberta": 0.0, "t1_roberta_finetune": 0.0, "t1b_roberta_nodropout": 0.0}}
 Saved tables to /mnt/c/users/artem/Jupyter notebooks/R&DML/reports/final/tables and figures to /mnt/c/users/artem/Jupyter notebooks/R&DML/reports/final/figures

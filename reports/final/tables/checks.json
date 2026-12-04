@@ -22,6 +22,11 @@
       "git_commit": "3936488389b34fe1c0b6b5c91a5800ce9788eb78",
       "git_dirty": false,
       "timestamp_utc": "2026-12-04T13:11:34+00:00"
+    },
+    "t1b_roberta_nodropout": {
+      "git_commit": "f512b51381db77d09a9766db2d982a3cd7da019f",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-04T13:59:26+00:00"
     }
   },
   "t1_tokens": {
@@ -45,7 +50,8 @@
   "hw3_typos_table_max_abs_rmse_diff": 0.0,
   "typo_rate_0_equals_clean_oof_max_abs_diff": {
     "t0_frozen_roberta": 0.0,
-    "t1_roberta_finetune": 0.0
+    "t1_roberta_finetune": 0.0,
+    "t1b_roberta_nodropout": 0.0
   },
   "seed_study": {
     "init_std_oof_rmse": 0.01701060331786575,
@@ -60,5 +66,65 @@
     "seed": 2026
   },
   "decision_rule": "all_seeds_ci_excludes_zero",
-  "min_effect": 0.005
+  "min_effect": 0.005,
+  "t1_eval_offset_diagnostics": {
+    "split_seed": 42,
+    "fold": 0,
+    "train_loss": [
+      0.4509580933579696,
+      0.2153136983257482,
+      0.1320019712762839
+    ],
+    "checks": {
+      "val | eval mode | batch 32": {
+        "rmse": 0.7377,
+        "bias": 0.5377,
+        "rmse_minus_bias": 0.5051,
+        "pearson": 0.8721,
+        "std_ratio": 0.9475
+      },
+      "val | eval mode | batch 8": {
+        "rmse": 0.7377,
+        "bias": 0.5376,
+        "rmse_minus_bias": 0.5051,
+        "pearson": 0.8721,
+        "std_ratio": 0.9475
+      },
+      "val | eval mode | batch 1 (no padding)": {
+        "rmse": 0.7377,
+        "bias": 0.5377,
+        "rmse_minus_bias": 0.5051,
+        "pearson": 0.8721,
+        "std_ratio": 0.9475
+      },
+      "val | train mode (dropout on) | batch 8 | mean of 5 passes": {
+        "rmse": 0.496,
+        "bias": 0.0798,
+        "rmse_minus_bias": 0.4895,
+        "pearson": 0.878,
+        "std_ratio": 0.91
+      },
+      "train sample | eval mode | batch 32": {
+        "rmse": 0.6033,
+        "bias": 0.513,
+        "rmse_minus_bias": 0.3174,
+        "pearson": 0.9517,
+        "std_ratio": 0.9818
+      },
+      "train sample | train mode (dropout on) | batch 8 | mean of 5 passes": {
+        "rmse": 0.3217,
+        "bias": 0.0625,
+        "rmse_minus_bias": 0.3156,
+        "pearson": 0.9518,
+        "std_ratio": 0.944
+      }
+    }
+  },
+  "mean_bias": {
+    "e0_baseline": 0.006331882141759581,
+    "e2_ridgecv_features": -0.00633212245324589,
+    "t0_frozen_roberta": 0.000918888972846753,
+    "t1_roberta_finetune": 0.4391327541173839,
+    "t1b_roberta_nodropout": 0.008632028015984854
+  }
 }
