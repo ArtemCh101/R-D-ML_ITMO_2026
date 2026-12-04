@@ -1,0 +1,53 @@
+{
+  "split_seed": 42,
+  "fold": 0,
+  "train_loss": [
+    0.4509580933579696,
+    0.2153136983257482,
+    0.1320019712762839
+  ],
+  "checks": {
+    "val | eval mode | batch 32": {
+      "rmse": 0.7377,
+      "bias": 0.5377,
+      "rmse_minus_bias": 0.5051,
+      "pearson": 0.8721,
+      "std_ratio": 0.9475
+    },
+    "val | eval mode | batch 8": {
+      "rmse": 0.7377,
+      "bias": 0.5376,
+      "rmse_minus_bias": 0.5051,
+      "pearson": 0.8721,
+      "std_ratio": 0.9475
+    },
+    "val | eval mode | batch 1 (no padding)": {
+      "rmse": 0.7377,
+      "bias": 0.5377,
+      "rmse_minus_bias": 0.5051,
+      "pearson": 0.8721,
+      "std_ratio": 0.9475
+    },
+    "val | train mode (dropout on) | batch 8 | mean of 5 passes": {
+      "rmse": 0.496,
+      "bias": 0.0798,
+      "rmse_minus_bias": 0.4895,
+      "pearson": 0.878,
+      "std_ratio": 0.91
+    },
+    "train sample | eval mode | batch 32": {
+      "rmse": 0.6033,
+      "bias": 0.513,
+      "rmse_minus_bias": 0.3174,
+      "pearson": 0.9517,
+      "std_ratio": 0.9818
+    },
+    "train sample | train mode (dropout on) | batch 8 | mean of 5 passes": {
+      "rmse": 0.3217,
+      "bias": 0.0625,
+      "rmse_minus_bias": 0.3156,
+      "pearson": 0.9518,
+      "std_ratio": 0.944
+    }
+  }
+}

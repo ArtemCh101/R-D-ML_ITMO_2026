@@ -1,0 +1,64 @@
+{
+  "folds_sha256": "f05f33b7d8bc69f00c2715df1f3f2567e6630c65b2c9324bd004979e893cab24",
+  "folds_hash_consistent": true,
+  "oof_alignment": true,
+  "runs": {
+    "e0_baseline": {
+      "git_commit": "9c03d3c2f52c171030607e5b2ace5b4a8d2b43ad",
+      "git_dirty": false,
+      "timestamp_utc": "2026-11-22T11:36:38+00:00"
+    },
+    "e2_ridgecv_features": {
+      "git_commit": "9c03d3c2f52c171030607e5b2ace5b4a8d2b43ad",
+      "git_dirty": false,
+      "timestamp_utc": "2026-11-22T11:38:10+00:00"
+    },
+    "t0_frozen_roberta": {
+      "git_commit": "3936488389b34fe1c0b6b5c91a5800ce9788eb78",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-04T12:54:23+00:00"
+    },
+    "t1_roberta_finetune": {
+      "git_commit": "3936488389b34fe1c0b6b5c91a5800ce9788eb78",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-04T13:11:34+00:00"
+    }
+  },
+  "t1_tokens": {
+    "max_length": 256,
+    "token_len_mean": 217.83133380381088,
+    "token_len_p95": 259.0,
+    "token_len_max": 322,
+    "truncated_share": 0.061750176429075515
+  },
+  "t1_environment": {
+    "torch": "2.11.0+cu128",
+    "transformers": "4.57.6",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3070 Ti",
+    "cuda": "12.8",
+    "bf16_supported": true,
+    "model_commit": "e2da8e2f811d1448a5b465c236feacd80ffbac7b"
+  },
+  "t0_alpha_edge_share": 0.0,
+  "t0_alpha_boundary_rule_triggered": false,
+  "hw3_typos_table_max_abs_rmse_diff": 0.0,
+  "typo_rate_0_equals_clean_oof_max_abs_diff": {
+    "t0_frozen_roberta": 0.0,
+    "t1_roberta_finetune": 0.0
+  },
+  "seed_study": {
+    "init_std_oof_rmse": 0.01701060331786575,
+    "init_range_oof_rmse": 0.03304952307745446,
+    "all_inits_significant_vs_e0": true,
+    "main_run_init_equals_seed_study_max_abs_diff": 0.0
+  },
+  "smoke_determinism_max_abs_pred_diff": 0.0033098459243774414,
+  "bootstrap": {
+    "iters": 5000,
+    "ci": 0.95,
+    "seed": 2026
+  },
+  "decision_rule": "all_seeds_ci_excludes_zero",
+  "min_effect": 0.005
+}

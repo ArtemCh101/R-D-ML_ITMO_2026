@@ -1,0 +1,34 @@
+{
+  "statement": "t1_roberta_finetune снижает RMSE относительно e0_baseline до <= 0.625 (среднее по 15 фолдам), значимо на всех сидах разбиения и на срезе has_url",
+  "conditions": {
+    "rmse_threshold": {
+      "value": 0.6607021778881635,
+      "threshold": 0.625,
+      "ok": false
+    },
+    "significant_vs_baseline": {
+      "verdict": "значимо лучше",
+      "ci_high_per_seed": [
+        -0.003964927599139435,
+        -0.07776454766534599,
+        -0.04659259478002832
+      ],
+      "ok": true
+    },
+    "significant_on_slice": {
+      "slice": "has_url",
+      "n": 830,
+      "verdict": "значимо лучше",
+      "ci_high_per_seed": [
+        -0.02555663564146318,
+        -0.0867287985226156,
+        -0.058140011599581785
+      ],
+      "ok": true
+    }
+  },
+  "status": "не подтверждена (не выполнены: rmse_threshold)",
+  "baseline_fold_rmse": 0.7247716027308613,
+  "t1_fold_rmse": 0.6607021778881635,
+  "t1_fold_rmse_std": 0.035664896116623795
+}
