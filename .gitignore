@@ -8,3 +8,4 @@ mlruns/
 mlflow.db
 .mlflow_selftest/
 reports/_compare_selftest/
+reports/final_smoke/
