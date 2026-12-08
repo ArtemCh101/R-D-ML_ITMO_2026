@@ -1,0 +1,8 @@
+>>> python -m src.embeddings
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+You're using a RobertaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+saved embeddings (2834, 768) for rates [0.0, 0.05, 0.1, 0.2] to /mnt/c/users/artem/Jupyter notebooks/R&DML/data/embeddings/roberta-base_f00c5057b9c59ebc.npz
+>>> python -m src.frozen_ridge
+Logged to MLflow: commonlit-final / t0_frozen_roberta
+t0_frozen_roberta: fold RMSE 0.5353 ± 0.0088, alpha median 681, on grid edge in 0% of folds

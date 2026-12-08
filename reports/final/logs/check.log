@@ -1,0 +1,20 @@
+>>> python scripts/check_gpu.py
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+{
+  "torch": "2.11.0+cu128",
+  "transformers": "4.57.6",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3070 Ti",
+  "cuda": "12.8",
+  "bf16_supported": true
+}
+{
+  "model_commit": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+  "token_len_mean": 217.83133380381088,
+  "token_len_max": 322,
+  "truncated_share": 0.061750176429075515,
+  "train_step_peak_memory_gb": 1.4707612991333008,
+  "gpu_total_memory_gb": 7.99951171875
+}
+GPU check OK

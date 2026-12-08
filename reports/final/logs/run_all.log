@@ -1,0 +1,190 @@
+nohup: ignoring input
+>>> python -m src.embeddings
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+You're using a RobertaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+saved embeddings (2834, 768) for rates [0.0, 0.05, 0.1, 0.2] to /mnt/c/users/artem/Jupyter notebooks/R&DML/data/embeddings/roberta-base_f00c5057b9c59ebc.npz
+>>> python -m src.frozen_ridge
+Logged to MLflow: commonlit-final / t0_frozen_roberta
+t0_frozen_roberta: fold RMSE 0.5353 ± 0.0088, alpha median 681, on grid edge in 0% of folds
+>>> python -m src.transformer
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+You're using a RobertaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+/home/artem/miniconda3/envs/rnd-hw1/lib/python3.11/site-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+t1_roberta_finetune: 15 fold trainings, cache /mnt/c/users/artem/Jupyter notebooks/R&DML/models/final_folds/84e5e65daec3064d
+tokens: mean 217.8, p95 259, max 322, truncated at 256: 6.18%
+[1/15] split 42 fold 0 init 42: train loss 0.451 -> 0.215 -> 0.132, val RMSE 0.7377, 63s train, elapsed 1.2 min
+[2/15] split 42 fold 1 init 42: train loss 0.487 -> 0.219 -> 0.136, val RMSE 0.6777, 62s train, elapsed 2.3 min
+[3/15] split 42 fold 2 init 42: train loss 0.519 -> 0.233 -> 0.145, val RMSE 0.6857, 62s train, elapsed 3.4 min
+[4/15] split 42 fold 3 init 42: train loss 0.480 -> 0.228 -> 0.147, val RMSE 0.6846, 63s train, elapsed 4.6 min
+[5/15] split 42 fold 4 init 42: train loss 0.486 -> 0.227 -> 0.142, val RMSE 0.7087, 64s train, elapsed 5.8 min
+[6/15] split 1337 fold 0 init 1337: train loss 0.497 -> 0.234 -> 0.147, val RMSE 0.6218, 62s train, elapsed 6.9 min
+[7/15] split 1337 fold 1 init 1337: train loss 0.519 -> 0.224 -> 0.155, val RMSE 0.6296, 61s train, elapsed 8.0 min
+[8/15] split 1337 fold 2 init 1337: train loss 0.476 -> 0.231 -> 0.148, val RMSE 0.6355, 61s train, elapsed 9.2 min
+[9/15] split 1337 fold 3 init 1337: train loss 0.515 -> 0.229 -> 0.142, val RMSE 0.6211, 61s train, elapsed 10.3 min
+[10/15] split 1337 fold 4 init 1337: train loss 0.515 -> 0.230 -> 0.153, val RMSE 0.6126, 61s train, elapsed 11.4 min
+[11/15] split 2026 fold 0 init 2026: train loss 0.483 -> 0.232 -> 0.144, val RMSE 0.6699, 60s train, elapsed 12.5 min
+[12/15] split 2026 fold 1 init 2026: train loss 0.503 -> 0.228 -> 0.143, val RMSE 0.6324, 61s train, elapsed 13.6 min
+[13/15] split 2026 fold 2 init 2026: train loss 0.489 -> 0.217 -> 0.132, val RMSE 0.6675, 61s train, elapsed 14.7 min
+[14/15] split 2026 fold 3 init 2026: train loss 0.467 -> 0.218 -> 0.136, val RMSE 0.6717, 60s train, elapsed 15.8 min
+[15/15] split 2026 fold 4 init 2026: train loss 0.469 -> 0.227 -> 0.148, val RMSE 0.6540, 61s train, elapsed 17.0 min
+Logged to MLflow: commonlit-final / t1_roberta_finetune
+t1_roberta_finetune: fold RMSE 0.6607 ± 0.0357, OOF RMSE by seed 42: 0.6992, 1337: 0.6242, 2026: 0.6593
+saved to /mnt/c/users/artem/Jupyter notebooks/R&DML/reports/final/runs/t1_roberta_finetune
+>>> python -m src.transformer --seed-study
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+You're using a RobertaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+/home/artem/miniconda3/envs/rnd-hw1/lib/python3.11/site-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+t1_seed_study: 15 fold trainings, cache /mnt/c/users/artem/Jupyter notebooks/R&DML/models/final_folds/84e5e65daec3064d
+tokens: mean 217.8, p95 259, max 322, truncated at 256: 6.18%
+[1/15] split 42 fold 0 init 42: cached
+[2/15] split 42 fold 1 init 42: cached
+[3/15] split 42 fold 2 init 42: cached
+[4/15] split 42 fold 3 init 42: cached
+[5/15] split 42 fold 4 init 42: cached
+[6/15] split 42 fold 0 init 1: train loss 0.488 -> 0.216 -> 0.132, val RMSE 0.6999, 61s train, elapsed 1.1 min
+[7/15] split 42 fold 1 init 1: train loss 0.516 -> 0.226 -> 0.139, val RMSE 0.6101, 60s train, elapsed 2.2 min
+[8/15] split 42 fold 2 init 1: train loss 0.514 -> 0.224 -> 0.135, val RMSE 0.6964, 61s train, elapsed 3.3 min
+[9/15] split 42 fold 3 init 1: train loss 0.522 -> 0.230 -> 0.145, val RMSE 0.6532, 61s train, elapsed 4.5 min
+[10/15] split 42 fold 4 init 1: train loss 0.512 -> 0.220 -> 0.139, val RMSE 0.7136, 61s train, elapsed 5.6 min
+[11/15] split 42 fold 0 init 2: train loss 0.520 -> 0.239 -> 0.140, val RMSE 0.6789, 61s train, elapsed 6.7 min
+[12/15] split 42 fold 1 init 2: train loss 0.484 -> 0.225 -> 0.142, val RMSE 0.6601, 62s train, elapsed 7.8 min
+[13/15] split 42 fold 2 init 2: train loss 0.488 -> 0.240 -> 0.142, val RMSE 0.6580, 61s train, elapsed 8.9 min
+[14/15] split 42 fold 3 init 2: train loss 0.495 -> 0.217 -> 0.145, val RMSE 0.6850, 61s train, elapsed 10.1 min
+[15/15] split 42 fold 4 init 2: train loss 0.463 -> 0.222 -> 0.145, val RMSE 0.6481, 61s train, elapsed 11.2 min
+Logged to MLflow: commonlit-final / t1_seed_study
+t1_seed_study: OOF RMSE by init seed 42: 0.6992, 1: 0.6757, 2: 0.6662
+saved to /mnt/c/users/artem/Jupyter notebooks/R&DML/reports/final/runs/t1_seed_study
+>>> python -m src.final_compare
+--- models
+              model  fold_rmse_mean  fold_rmse_std   rmse  oof_rmse_seed_std  spearman  std_ratio  rmse_url
+        e0_baseline          0.7248         0.0148 0.7249             0.0018    0.7284     0.5901    0.7465
+e2_ridgecv_features          0.6754         0.0145 0.6755             0.0022    0.7636     0.7544    0.7068
+  t0_frozen_roberta          0.5353         0.0088 0.5354             0.0022    0.8635     0.8506    0.5654
+t1_roberta_finetune          0.6607         0.0357 0.6609             0.0375    0.8882     0.9435    0.6461
+--- comparisons
+     kind               model                 ref  subset  delta_mean                                                ci_per_seed folds_better       verdict
+  primary t1_roberta_finetune         e0_baseline     all   -0.064019 [-0.0480, -0.0040], [-0.1191, -0.0778], [-0.0882, -0.0466]        14/15 значимо лучше
+  primary t1_roberta_finetune         e0_baseline has_url   -0.100401 [-0.1123, -0.0256], [-0.1726, -0.0867], [-0.1468, -0.0581]          NaN значимо лучше
+secondary t1_roberta_finetune e2_ridgecv_features     all   -0.014638 [+0.0017, +0.0433], [-0.0688, -0.0290], [-0.0375, +0.0029]        10/15     незначимо
+secondary t1_roberta_finetune   t0_frozen_roberta     all    0.125479 [+0.1449, +0.1768], [+0.0761, +0.1052], [+0.1091, +0.1403]         0/15  значимо хуже
+secondary   t0_frozen_roberta         e0_baseline     all   -0.189498 [-0.2030, -0.1717], [-0.2047, -0.1735], [-0.2072, -0.1761]        15/15 значимо лучше
+secondary   t0_frozen_roberta e2_ridgecv_features     all   -0.140116 [-0.1538, -0.1240], [-0.1544, -0.1246], [-0.1567, -0.1269]        15/15 значимо лучше
+secondary e2_ridgecv_features         e0_baseline     all   -0.049381 [-0.0591, -0.0374], [-0.0606, -0.0388], [-0.0606, -0.0394]        15/15 значимо лучше
+--- hypothesis: не подтверждена (не выполнены: rmse_threshold)
+  rmse_threshold: FAIL {"value": 0.6607021778881635, "threshold": 0.625}
+  significant_vs_baseline: OK {"verdict": "значимо лучше", "ci_high_per_seed": [-0.003964927599139435, -0.07776454766534599, -0.04659259478002832]}
+  significant_on_slice: OK {"slice": "has_url", "n": 830, "verdict": "значимо лучше", "ci_high_per_seed": [-0.02555663564146318, -0.0867287985226156, -0.058140011599581785]}
+--- error types (T1 vs E2 on the same texts)
+            type  n_group  rmse_e0  rmse_e2  rmse_t1  bias_e2  bias_t1  delta_t1_minus_e2       verdict
+        extremes     1134   0.9658   0.8399   0.6464   0.0079   0.3718            -0.1935 значимо лучше
+      rare_terms      472   0.8477   0.7315   0.7360   0.4214   0.5342             0.0046     незначимо
+  long_sentences      472   0.7227   0.7275   0.5471  -0.4787   0.2836            -0.1803 значимо лучше
+feature_outliers       17   0.9053   0.8779   0.6788  -0.2729   0.3168            -0.1992     незначимо
+--- slices
+          slice                group    n  delta_t1_vs_e0 verdict_t1_vs_e0  delta_t1_vs_e2 verdict_t1_vs_e2
+target_quintile    Q1 [-3.68, -1.88]  567         -0.1883    значимо лучше         -0.0519        незначимо
+target_quintile    Q2 [-1.88, -1.20]  567          0.1913     значимо хуже          0.1618     значимо хуже
+target_quintile    Q3 [-1.20, -0.64]  566          0.2467     значимо хуже          0.1889     значимо хуже
+target_quintile    Q4 [-0.64, -0.04]  567          0.0668        незначимо          0.0450        незначимо
+target_quintile     Q5 [-0.04, 1.71]  567         -0.5021    значимо лучше         -0.3871    значимо лучше
+ length_tercile        L1 [669, 915]  950         -0.0824        незначимо         -0.0303        незначимо
+ length_tercile       L2 [915, 1027]  941         -0.0252        незначимо          0.0055        незначимо
+ length_tercile      L3 [1027, 1341]  943         -0.0830    значимо лучше         -0.0187        незначимо
+        has_url              без URL 2004         -0.0489        незначимо          0.0048        незначимо
+        has_url                с URL  830         -0.1004    значимо лучше         -0.0607        незначимо
+  source_domain africanstorybook.org  164         -0.0965        незначимо         -0.0591        незначимо
+  source_domain        commonlit.org   41         -0.0208        незначимо         -0.0318        незначимо
+  source_domain     en.wikipedia.org  176         -0.0730        незначимо         -0.0393        незначимо
+  source_domain kids.frontiersin.org  191         -0.0500        незначимо         -0.0402        незначимо
+  source_domain simple.wikipedia.org  196         -0.1552    значимо лучше         -0.1001        незначимо
+  source_domain         другие с URL   62         -0.2244    значимо лучше         -0.0859        незначимо
+--- typos
+              model  typo_rate  rmse_mean  rmse_std  delta_vs_clean  relative_delta  spearman_mean
+        e0_baseline       0.00     0.7248    0.0148          0.0000          0.0000         0.7281
+        e0_baseline       0.05     0.7277    0.0143          0.0029          0.0040         0.7265
+        e0_baseline       0.10     0.7296    0.0149          0.0049          0.0067         0.7261
+        e0_baseline       0.20     0.7407    0.0152          0.0159          0.0220         0.7192
+e2_ridgecv_features       0.00     0.6754    0.0145          0.0000          0.0000         0.7630
+e2_ridgecv_features       0.05     0.6849    0.0148          0.0095          0.0141         0.7619
+e2_ridgecv_features       0.10     0.7120    0.0162          0.0366          0.0542         0.7590
+e2_ridgecv_features       0.20     0.8114    0.0164          0.1360          0.2014         0.7445
+  t0_frozen_roberta       0.00     0.5353    0.0088          0.0000          0.0000         0.8634
+  t0_frozen_roberta       0.05     0.7070    0.0143          0.1716          0.3206         0.8396
+  t0_frozen_roberta       0.10     1.0104    0.0239          0.4750          0.8873         0.8239
+  t0_frozen_roberta       0.20     1.5829    0.0503          1.0475          1.9568         0.7983
+t1_roberta_finetune       0.00     0.6607    0.0357          0.0000          0.0000         0.8883
+t1_roberta_finetune       0.05     0.6069    0.0312         -0.0538         -0.0814         0.8410
+t1_roberta_finetune       0.10     0.9166    0.0574          0.2559          0.3874         0.8247
+t1_roberta_finetune       0.20     1.4241    0.0888          0.7634          1.1555         0.8031
+ typo_rate               model                 ref  degradation_diff_mean                                                ci_per_seed                verdict
+      0.05 t1_roberta_finetune e2_ridgecv_features              -0.062832 [-0.1328, -0.0944], [-0.0413, -0.0036], [-0.0718, -0.0322]     значимо устойчивее
+      0.05 t1_roberta_finetune         e0_baseline              -0.056165 [-0.1279, -0.0861], [-0.0372, +0.0048], [-0.0667, -0.0235]              незначимо
+      0.10 t1_roberta_finetune e2_ridgecv_features               0.220548 [+0.1295, +0.1791], [+0.2446, +0.2910], [+0.2148, +0.2649] значимо менее устойчив
+      0.10 t1_roberta_finetune         e0_baseline               0.252329 [+0.1565, +0.2147], [+0.2720, +0.3260], [+0.2440, +0.3020] значимо менее устойчив
+      0.20 t1_roberta_finetune e2_ridgecv_features               0.629116 [+0.5069, +0.5559], [+0.6616, +0.7094], [+0.6463, +0.6954] значимо менее устойчив
+      0.20 t1_roberta_finetune         e0_baseline               0.749180 [+0.6189, +0.6816], [+0.7759, +0.8354], [+0.7595, +0.8232] значимо менее устойчив
+--- seed study
+ split_seed  init_seed  oof_rmse  delta_vs_e0  ci_low_vs_e0  ci_high_vs_e0  delta_vs_e2
+         42         42    0.6992      -0.0258       -0.0480        -0.0040       0.0224
+         42          1    0.6757      -0.0494       -0.0699        -0.0283      -0.0011
+         42          2    0.6662      -0.0589       -0.0802        -0.0376      -0.0106
+{
+  "init_std_oof_rmse": 0.01701060331786575,
+  "init_range_oof_rmse": 0.03304952307745446,
+  "all_inits_significant_vs_e0": true,
+  "main_run_init_equals_seed_study_max_abs_diff": 0.0
+}
+checks: {"hw3_typos_table_max_abs_rmse_diff": 0.0, "typo_rate_0_equals_clean_oof_max_abs_diff": {"t0_frozen_roberta": 0.0, "t1_roberta_finetune": 0.0}}
+Saved tables to /mnt/c/users/artem/Jupyter notebooks/R&DML/reports/final/tables and figures to /mnt/c/users/artem/Jupyter notebooks/R&DML/reports/final/figures
+ALL DONE

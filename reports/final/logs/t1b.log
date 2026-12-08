@@ -1,0 +1,54 @@
+>>> python -m src.transformer --no-dropout
+t1b_roberta_nodropout: 15 fold trainings, cache /mnt/c/users/artem/Jupyter notebooks/R&DML/models/final_folds/0a310914418a9d92
+tokens: mean 217.8, p95 259, max 322, truncated at 256: 6.18%
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+You're using a RobertaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+/home/artem/miniconda3/envs/rnd-hw1/lib/python3.11/site-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[1/15] split 42 fold 0 init 42: train loss 0.452 -> 0.196 -> 0.097, val RMSE 0.4981, 57s train, elapsed 1.1 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[2/15] split 42 fold 1 init 42: train loss 0.467 -> 0.203 -> 0.104, val RMSE 0.4962, 58s train, elapsed 2.1 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[3/15] split 42 fold 2 init 42: train loss 0.528 -> 0.207 -> 0.111, val RMSE 0.4880, 59s train, elapsed 3.2 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[4/15] split 42 fold 3 init 42: train loss 0.474 -> 0.203 -> 0.110, val RMSE 0.4747, 59s train, elapsed 4.3 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[5/15] split 42 fold 4 init 42: train loss 0.482 -> 0.205 -> 0.107, val RMSE 0.4863, 58s train, elapsed 5.4 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[6/15] split 1337 fold 0 init 1337: train loss 0.502 -> 0.218 -> 0.112, val RMSE 0.4789, 58s train, elapsed 6.5 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[7/15] split 1337 fold 1 init 1337: train loss 0.466 -> 0.220 -> 0.124, val RMSE 0.4932, 58s train, elapsed 7.5 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[8/15] split 1337 fold 2 init 1337: train loss 0.468 -> 0.230 -> 0.121, val RMSE 0.4605, 58s train, elapsed 8.6 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[9/15] split 1337 fold 3 init 1337: train loss 0.503 -> 0.216 -> 0.115, val RMSE 0.4915, 58s train, elapsed 9.7 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[10/15] split 1337 fold 4 init 1337: train loss 0.503 -> 0.202 -> 0.114, val RMSE 0.4830, 59s train, elapsed 10.8 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[11/15] split 2026 fold 0 init 2026: train loss 0.482 -> 0.198 -> 0.099, val RMSE 0.5107, 59s train, elapsed 11.8 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[12/15] split 2026 fold 1 init 2026: train loss 0.492 -> 0.219 -> 0.109, val RMSE 0.4804, 59s train, elapsed 12.9 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[13/15] split 2026 fold 2 init 2026: train loss 0.482 -> 0.195 -> 0.097, val RMSE 0.4727, 59s train, elapsed 14.0 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[14/15] split 2026 fold 3 init 2026: train loss 0.477 -> 0.198 -> 0.099, val RMSE 0.4794, 58s train, elapsed 15.1 min
+Some weights of RobertaModel were not initialized from the model checkpoint at FacebookAI/roberta-base and are newly initialized: ['pooler.dense.bias', 'pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+[15/15] split 2026 fold 4 init 2026: train loss 0.467 -> 0.199 -> 0.105, val RMSE 0.4707, 58s train, elapsed 16.1 min
+Logged to MLflow: commonlit-final / t1b_roberta_nodropout
+t1b_roberta_nodropout: fold RMSE 0.4843 ± 0.0126, OOF RMSE by seed 42: 0.4887, 1337: 0.4816, 2026: 0.4830
+saved to /mnt/c/users/artem/Jupyter notebooks/R&DML/reports/final/runs/t1b_roberta_nodropout

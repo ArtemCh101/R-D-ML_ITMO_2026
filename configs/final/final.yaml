@@ -1,0 +1,74 @@
+base: ../experiments/common.yaml
+
+paths:
+  reports: reports/final/runs
+  fold_cache: models/final_folds
+  embeddings: data/embeddings
+
+output: reports/final
+hw2_runs: reports/baseline_improvement_experiments/runs
+hw3_typos_table: reports/error_analysis_robustness/tables/robustness_typos.csv
+analysis_config: configs/analysis/hw3.yaml
+
+models:
+  reference: e0_baseline
+  classical_best: e2_ridgecv_features
+  frozen: t0_frozen_roberta
+  finetuned: t1_roberta_finetune
+  seed_study: t1_seed_study
+  finetuned_nodropout: t1b_roberta_nodropout
+
+backbone:
+  name: FacebookAI/roberta-base
+  revision: main
+  max_length: 256
+  pooling: mean
+
+frozen:
+  batch_size: 32
+  scaling: standard
+  alpha_grid:
+    log10_start: -3
+    log10_stop: 5
+    num: 49
+  alpha_boundary_max_share: 0.5
+
+finetune:
+  epochs: 3
+  lr: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  batch_size: 8
+  grad_accumulation: 2
+  eval_batch_size: 32
+  max_grad_norm: 1.0
+  precision: bf16
+  head_bias_init: train_mean
+  head_init_std: 0.02
+  checkpoint: last_epoch
+  init_seed: split_seed
+  divergence: abort_and_report
+  divergence_max_loss_ratio: 0.9
+
+exploratory_nodropout:
+  dropout: 0.0
+seed_study:
+  split_seed: 42
+  init_seeds: [1, 2]
+
+typos:
+  rates: [0.0, 0.05, 0.1, 0.2]
+
+hypothesis:
+  max_rmse: 0.625
+  significance: all_seeds_ci_excludes_zero
+  slice: has_url
+
+tracking:
+  experiment_name: commonlit-final
+
+smoke:
+  n_train: 256
+  n_val: 128
+  epochs: 3
+  output: reports/final_smoke
